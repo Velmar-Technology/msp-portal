@@ -2,6 +2,43 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.13.7](https://github.com/Velmar-Technology/msp-portal/compare/v1.13.6...v1.13.7) (2026-11-30)
+
+
+### Features
+
+* **arch:** implement ADR-017 zero-touch feature auto-discovery and manifests ([d4a4d1a](https://github.com/Velmar-Technology/msp-portal/commit/d4a4d1a1039b883b5583a18ca455f407bb84f74c))
+* **architecture:** type-safe RBAC bridge and migration playbook for ADR-017 ([987d717](https://github.com/Velmar-Technology/msp-portal/commit/987d717c852c6dcdd98e4bea566e520ef3eb19d0))
+* **architecture:** zero-touch discovery, deep schema split & layout alignment ([ec70be9](https://github.com/Velmar-Technology/msp-portal/commit/ec70be95e3693d8a3bb87af6aec2305d81d030c1))
+* **assets:** consolidate consumables into single page tabs with url state ([4f20b8d](https://github.com/Velmar-Technology/msp-portal/commit/4f20b8db7a7053f9391429706223fe90b4e34f8c))
+* **assets:** implement IT asset inventory and consumable stock management ([a3c90fc](https://github.com/Velmar-Technology/msp-portal/commit/a3c90fc2609be6282009ceef2969ecaafb1da97a))
+* **assets:** modularize consumables into ADR-017 hierarchical sub-feature and fix Spanish encoding ([22cb094](https://github.com/Velmar-Technology/msp-portal/commit/22cb0945d4262afd5b20cbdf675782c1868fd5d1))
+* **backup:** add multi-service runners (databases, state) and staggered scheduler ([d741cca](https://github.com/Velmar-Technology/msp-portal/commit/d741ccab5397c0cbbe4c0972c8adb0255ff8e5d3))
+* **base:** implement Base core domain, SettingsHub, and GUEST role security policies ([7cb80e8](https://github.com/Velmar-Technology/msp-portal/commit/7cb80e8b2955b76654ee7e092543d0c568c31641))
+* **ci:** retire automated nightly schedule in favor of manual dispatch ([d4ff9fa](https://github.com/Velmar-Technology/msp-portal/commit/d4ff9fadea822807159eec37b1781e089461a3da))
+* **navigation:** remove Docs and Ask action pills and AiCopilotDrawer from TopNav ([a85cdd6](https://github.com/Velmar-Technology/msp-portal/commit/a85cdd6f7e7e80e18d2fed9f7a0ea6e7ea69e9ab))
+* **security:** enforce declarative security.csv and least-privilege scoping per ADR-017 ([6096952](https://github.com/Velmar-Technology/msp-portal/commit/6096952dcc46185cb8be547332ac3c3a346dd0ca))
+* **ui:** add PageShell, FormCard, and SectionHeader primitives with subtle styling tokens ([f5699bb](https://github.com/Velmar-Technology/msp-portal/commit/f5699bbdc39e778f42e89419d74407c07d2cb687))
+* **ui:** align Dashboard and MetricCard with Cal.com hairline borders and shadows ([b2bdebf](https://github.com/Velmar-Technology/msp-portal/commit/b2bdebf619153403723bd83bf2c7130c9195ffa9))
+* **ui:** migrate BillingPage to Cal.com Table Archetype with integrated toolbar ([a0b6c7c](https://github.com/Velmar-Technology/msp-portal/commit/a0b6c7ca1355f272ac98bf96e5941ea92270fed8))
+* **ui:** migrate DevicesPage to Cal.com Table Archetype with integrated toolbar ([c0b5dac](https://github.com/Velmar-Technology/msp-portal/commit/c0b5dac208e6cd6b6e1c16cb90441d09ed2602e7))
+* **ui:** migrate FinancialPage to Cal.com Dashboard Archetype ([4af679c](https://github.com/Velmar-Technology/msp-portal/commit/4af679c0251da03af9d20180350186726915ed9a))
+* **ui:** migrate ProfilePage to Cal.com Settings Archetype and add interactive showroom ([8f133d6](https://github.com/Velmar-Technology/msp-portal/commit/8f133d6d3fff2acb0a4f286bfc47f947c85b58b5))
+* **ui:** migrate TicketsPage to Cal.com Table Archetype with integrated toolbar ([4a2dedf](https://github.com/Velmar-Technology/msp-portal/commit/4a2dedf86ef3a5674de919aa0835738d2a6d84f4))
+
+
+### Bug Fixes
+
+* **backup:** disable kopia server csrf token checks to prevent 30s basic auth prompt loops ([8eb4d1d](https://github.com/Velmar-Technology/msp-portal/commit/8eb4d1d7ae60fcb789e20724716efbf24ec68f37))
+* **ci:** track auto-generated registries and sync them during build:packages ([ace3b5c](https://github.com/Velmar-Technology/msp-portal/commit/ace3b5c1f62322c6b695dae13847a278fd23e703))
+* **client:** deduplicate settings navigation and align hub redirects ([9a3eb75](https://github.com/Velmar-Technology/msp-portal/commit/9a3eb758bdcf06c2f959b89afd8b1fadd50a3854))
+* **gateway:** align monorepo to ADR-017 /base routing hierarchy and resolve 404s ([2320006](https://github.com/Velmar-Technology/msp-portal/commit/232000621f7766b070754e83b8a43d23f00486ea))
+* **lint:** resolve restricted @shared/db imports in services and FormCard type ([610c0fe](https://github.com/Velmar-Technology/msp-portal/commit/610c0fee13af6b5a9d72cac50b027c9e457dcb82))
+* **rmm:** guard telemetry pipeline with UUID validation and isolate test buffer ([943f6bd](https://github.com/Velmar-Technology/msp-portal/commit/943f6bda2280247f13f1e43be67cb9930a26d4e2))
+* **security:** whitelist and restore declarative security.csv manifests per ADR-017 ([ff00960](https://github.com/Velmar-Technology/msp-portal/commit/ff009601fd46528f837ffafbcae6843c791f7933))
+* **sidebar:** prevent prefix active collision on hierarchical sub-items ([9eea67e](https://github.com/Velmar-Technology/msp-portal/commit/9eea67e12f6939df97c82053df3ab545d2331f2d))
+* **subscriptions:** resolve circular dependency in subscription renewal ([c1d1022](https://github.com/Velmar-Technology/msp-portal/commit/c1d10227581bfe8504c6431276a5a77860cbc526))
+
 ## [1.13.6](https://github.com/Velmar-Technology/msp_client_portal/compare/v1.13.5...v1.13.6) (2026-11-03)
 
 
