@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.14.0](https://github.com/Velmar-Technology/msp-portal/compare/v1.13.7...v1.14.0) (2026-11-30)
+
 ## [1.13.7](https://github.com/Velmar-Technology/msp-portal/compare/v1.13.6...v1.13.7) (2026-11-30)
 
 
