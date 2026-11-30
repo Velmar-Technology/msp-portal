@@ -359,9 +359,9 @@ Continuous Integration and Deployment is automated via GitHub Actions ([.github/
 
 > **Manual redeploy & rollback:** [`docs/infrastructure/MSP_PORTAL_STACK.md`](docs/infrastructure/MSP_PORTAL_STACK.md) §7 (`scripts/portainer-stack-update.js <version>` or the Portainer UI → Stacks → `msp_portal` → Pull & redeploy).
 
-### 4. Automated Nightly Build & Publish (`nightly.yml`)
+### 4. Nightly Build & Publish (`nightly.yml`)
 
-- **Schedule & Trigger:** Runs daily at `04:00 UTC` (`00:00 AST` Dominican Republic time) via GitHub Actions cron, plus on-demand manual dispatch (`workflow_dispatch`).
+- **Schedule & Trigger:** Manual on-demand dispatch (`workflow_dispatch`). Automatic nightly cron schedule (`04:00 UTC`) has been retired to eliminate unneeded automated runs.
 - **Versioning Strategy:** Generates nightly semver identifier: `<base_version>-nightly.<YYYYMMDD>.<short_sha>` (e.g. `1.7.0-nightly.20260916.e224326`).
 - **Container Publishing:** Pushes `nightly`, `nightly-<YYYYMMDD>`, and commit SHA tags to GHCR for `server`, `client`, and `mcp` images.
 - **Automated Validation:** Enforces the shared quality gates (`quality.yml`) and Trivy vulnerability scan prior to publishing.

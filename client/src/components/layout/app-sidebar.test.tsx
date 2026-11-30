@@ -251,4 +251,17 @@ describe('AppSidebar', () => {
       expect(screen.getByTestId('sidebar-item-lock')).toBeInTheDocument();
     });
   });
+
+  test('renders workspace initial badge in bottom switcher instead of static logo', async () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: 'admin-123', name: 'Estiven Antonio Polanco', role: 'ADMIN', email: 'admin@example.com', tenantId: 'tenant-1' },
+      isAuthenticated: true,
+    });
+
+    renderSidebar();
+
+    const initialBadge = screen.getByTestId('workspace-switcher-initial');
+    expect(initialBadge).toBeInTheDocument();
+    expect(initialBadge.textContent).toBe('E');
+  });
 });

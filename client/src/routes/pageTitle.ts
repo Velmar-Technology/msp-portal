@@ -68,7 +68,9 @@ export function resolvePageName(pathname: string, t: TranslateFn, user: TitleUse
         return leaf?.label ?? null;
       }
     }
-  } catch {}
+  } catch {
+    // Graceful fallback when feature route discovery fails
+  }
 
   return null;
 }
