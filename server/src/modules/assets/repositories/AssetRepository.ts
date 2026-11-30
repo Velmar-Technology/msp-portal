@@ -8,6 +8,8 @@ export interface AssetWithRelations extends Asset {
   assigned_equipment_name?: string | null;
 }
 
+export type { Asset, NewAsset };
+
 /**
  * Data repository for IT asset inventory, status transitions, and client/hardware bindings.
  */

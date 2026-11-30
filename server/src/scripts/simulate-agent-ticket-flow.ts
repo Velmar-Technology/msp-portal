@@ -13,7 +13,7 @@
  */
 
 import { db } from '../shared/db';
-import { subscriptionEquipment, subscriptions, users, tickets } from '../shared/db/schema';
+import { subscriptionEquipment, subscriptions, users } from '../shared/db/schema';
 import { eq } from 'drizzle-orm';
 import { equipmentRepository } from '../modules/equipment/repositories/EquipmentRepository';
 import { ticketCreationService } from '../modules/tickets/services/TicketCreationService';

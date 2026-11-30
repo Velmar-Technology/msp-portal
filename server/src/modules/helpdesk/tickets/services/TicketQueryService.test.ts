@@ -5,22 +5,10 @@ const mocks = vi.hoisted(() => {
     ticketFindById: vi.fn(),
     findWithFilters: vi.fn(),
     countByStatus: vi.fn(),
-    dbSelect: vi.fn(),
+    findActiveByAgent: vi.fn(),
+    findByAgent: vi.fn(),
   };
 });
-
-vi.mock('@shared/db', () => ({
-  db: {
-    select: mocks.dbSelect,
-  },
-  tickets: {
-    id: 'id',
-    equipment_id: 'equipment_id',
-    tenant_id: 'tenant_id',
-    status: 'status',
-    created_at: 'created_at',
-  },
-}));
 
 vi.mock('@modules/helpdesk/tickets/repositories/TicketRepository', () => {
   return {
@@ -28,6 +16,8 @@ vi.mock('@modules/helpdesk/tickets/repositories/TicketRepository', () => {
       findById: mocks.ticketFindById,
       findWithFilters: mocks.findWithFilters,
       countByStatus: mocks.countByStatus,
+      findActiveByAgent: mocks.findActiveByAgent,
+      findByAgent: mocks.findByAgent,
     },
   };
 });
@@ -159,32 +149,42 @@ describe('TicketQueryService', () => {
     };
 
     it('returns active ticket when one is open for this equipment', async () => {
-      const mockLimit = vi.fn().mockResolvedValue([{ id: 'ticket-active-1' }]);
-      const mockOrderBy = vi.fn().mockReturnValue({ limit: mockLimit });
-      const mockWhere = vi.fn().mockReturnValue({ orderBy: mockOrderBy });
-      const mockFrom = vi.fn().mockReturnValue({ where: mockWhere });
-      mocks.dbSelect.mockReturnValue({ from: mockFrom });
-
-      mocks.ticketFindById.mockResolvedValue(buildTicket({ id: 'ticket-active-1', status: TicketStatus.OPEN }));
+      const activeTicket = buildTicket({ id: 'ticket-active-1', status: TicketStatus.OPEN });
+      mocks.findActiveByAgent.mockResolvedValue(activeTicket);
 
       const result = await ticketQueryService.getActiveTicketForAgent(agentCtx);
 
       expect(result).not.toBeNull();
       expect(result?.id).toBe('ticket-active-1');
-      expect(mocks.ticketFindById).toHaveBeenCalledWith('ticket-active-1');
+      expect(mocks.findActiveByAgent).toHaveBeenCalledWith('eq-agent-1', 'tenant-456');
     });
 
     it('returns null when no active ticket exists for this equipment', async () => {
-      const mockLimit = vi.fn().mockResolvedValue([]);
-      const mockOrderBy = vi.fn().mockReturnValue({ limit: mockLimit });
-      const mockWhere = vi.fn().mockReturnValue({ orderBy: mockOrderBy });
-      const mockFrom = vi.fn().mockReturnValue({ where: mockWhere });
-      mocks.dbSelect.mockReturnValue({ from: mockFrom });
+      mocks.findActiveByAgent.mockResolvedValue(null);
 
       const result = await ticketQueryService.getActiveTicketForAgent(agentCtx);
 
       expect(result).toBeNull();
-      expect(mocks.ticketFindById).not.toHaveBeenCalled();
+      expect(mocks.findActiveByAgent).toHaveBeenCalledWith('eq-agent-1', 'tenant-456');
+    });
+  });
+
+  describe('getTicketsForAgent', () => {
+    const agentCtx = {
+      equipmentId: 'eq-agent-1',
+      tenantId: 'tenant-456',
+      clientId: 'client-123',
+      hostname: 'WORKSTATION-01',
+    };
+
+    it('delegates to repository findByAgent', async () => {
+      const agentTickets = [buildTicket({ id: 'ticket-1' })];
+      mocks.findByAgent.mockResolvedValue(agentTickets);
+
+      const result = await ticketQueryService.getTicketsForAgent(agentCtx, 10);
+
+      expect(result).toEqual(agentTickets);
+      expect(mocks.findByAgent).toHaveBeenCalledWith('eq-agent-1', 'tenant-456', 10);
     });
   });
 

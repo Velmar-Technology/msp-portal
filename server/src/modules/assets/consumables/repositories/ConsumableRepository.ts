@@ -19,6 +19,8 @@ export interface ConsumableCheckoutWithRelations extends ConsumableCheckout {
   dispensed_by_name?: string | null;
 }
 
+export type { Consumable, NewConsumable, ConsumableCheckout, NewConsumableCheckout };
+
 /**
  * Data repository for IT consumables inventory and checkout ledger.
  */
