@@ -524,29 +524,45 @@ jobs:
         run: cargo build --release --manifest-path packages/msp-tray/src-tauri/Cargo.toml --target ${{ matrix.target }}
 
       - name: Package Tray Assets & Signatures
-        shell: bash
+        shell: pwsh
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
           PLATFORM: ${{ matrix.platform }}
           TARGET: ${{ matrix.target }}
           BINARY_NAME: ${{ matrix.binary_name }}
         run: |
-          set -euo pipefail
-          mkdir -p dist-bin
-          SRC_BIN="packages/msp-tray/src-tauri/target/${TARGET}/release/${BINARY_NAME}"
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path "dist-bin" | Out-Null
+          $srcBin = Join-Path "packages/msp-tray/src-tauri/target" "$($env:TARGET)/release/$($env:BINARY_NAME)"
+          if (-not (Test-Path $srcBin)) {
+            $srcBin = Join-Path "packages/msp-tray/src-tauri/target/release" "$env:BINARY_NAME"
+          }
+          if (-not (Test-Path $srcBin)) {
+            Write-Error "Release binary not found at $srcBin"
+            exit 1
+          }
 
-          if [ "${PLATFORM}" = "windows-x64" ]; then
-            cp "${SRC_BIN}" "dist-bin/msp-tray-${VERSION}-windows-x86_64.exe"
-            LOADER_SRC="$(find packages/msp-tray/src-tauri/target/x86_64-pc-windows-msvc/release \
-              -type f -path '*/webview2-com-sys-*/out/x64/WebView2Loader.dll' | head -n1)"
-            if [ -z "${LOADER_SRC}" ]; then
-              echo "::error::WebView2Loader.dll not produced by tray build for windows-x64"
+          if ($env:PLATFORM -eq 'windows-x64') {
+            Copy-Item -Path $srcBin -Destination "dist-bin/msp-tray-$($env:VERSION)-windows-x86_64.exe" -Force
+            # Recursive search matching x64 WebView2Loader.dll under target directory or Cargo registry
+            $loader = Get-ChildItem -Path "packages/msp-tray/src-tauri/target" -Filter "WebView2Loader.dll" -Recurse -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match 'x64' } | Select-Object -First 1
+            if (-not $loader) {
+              $loader = Get-ChildItem -Path "packages/msp-tray/src-tauri/target" -Filter "WebView2Loader.dll" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            }
+            if (-not $loader -and (Test-Path "$env:USERPROFILE\.cargo")) {
+              $loader = Get-ChildItem -Path "$env:USERPROFILE\.cargo" -Filter "WebView2Loader.dll" -Recurse -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -match 'x64' } | Select-Object -First 1
+            }
+            if (-not $loader) {
+              Write-Error "WebView2Loader.dll not produced by tray build for windows-x64"
               exit 1
-            fi
-            cp "${LOADER_SRC}" "dist-bin/WebView2Loader.dll"
-          elif [ "${PLATFORM}" = "windows-x86" ]; then
-            cp "${SRC_BIN}" "dist-bin/msp-tray-${VERSION}-windows-i686.exe"
-          fi
+            }
+            Write-Host "Found WebView2Loader: $($loader.FullName)"
+            Copy-Item -Path $loader.FullName -Destination "dist-bin/WebView2Loader.dll" -Force
+          } elseif ($env:PLATFORM -eq 'windows-x86') {
+            Copy-Item -Path $srcBin -Destination "dist-bin/msp-tray-$($env:VERSION)-windows-i686.exe" -Force
+          }
 
       - name: Upload Binary Artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
