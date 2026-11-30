@@ -2,6 +2,9 @@ import {
   ConsumableRepository,
   consumableRepository,
   ConsumableCheckoutWithRelations,
+  Consumable,
+  NewConsumable,
+  NewConsumableCheckout,
 } from '../repositories/ConsumableRepository';
 import {
   NotificationRepository,
@@ -19,7 +22,6 @@ import {
   ConsumableCheckoutContract,
   ConsumableListResponse,
 } from '@shared/contracts';
-import { Consumable, NewConsumable, NewConsumableCheckout } from '@shared/db';
 
 /**
  * Domain service managing IT consumables, stock checkouts, and Snipe-IT style low-stock notification triggers.

@@ -1,4 +1,4 @@
-import { AssetRepository, assetRepository, AssetWithRelations } from '../repositories/AssetRepository';
+import { AssetRepository, assetRepository, AssetWithRelations, NewAsset } from '../repositories/AssetRepository';
 import { NotFoundError, ValidationError } from '@shared/errors';
 import {
   CreateAssetInput,
@@ -7,7 +7,6 @@ import {
   AssetContract,
   AssetListResponse,
 } from '@shared/contracts';
-import { NewAsset } from '@shared/db';
 
 /**
  * Domain service managing IT asset inventory, lifecycle transitions, and client hardware mappings.

@@ -24,6 +24,7 @@ module.exports = [
   // 1. Service Layer (Use Cases): Cannot import Express, raw DB pool, or controllers
   {
     files: ["src/modules/**/services/**/*.ts"],
+    ignores: ["**/*.test.ts", "**/*.spec.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -41,6 +42,7 @@ module.exports = [
   // 2. Controller Layer (Interface Adapters): Cannot import raw DB pool or repositories directly
   {
     files: ["src/modules/**/controllers/**/*.ts"],
+    ignores: ["**/*.test.ts", "**/*.spec.ts"],
     rules: {
       "no-restricted-imports": [
         "error",

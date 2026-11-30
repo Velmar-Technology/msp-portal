@@ -3,8 +3,8 @@ import { ConsumableService } from './ConsumableService';
 import { ConsumableRepository } from '../repositories/ConsumableRepository';
 import { NotificationRepository } from '@modules/notifications';
 import { UserRepository } from '@modules/auth';
-import { NotFoundError, ValidationError } from '@shared/errors';
-import { Consumable } from '@shared/db';
+import { ValidationError } from '@shared/errors';
+import { Consumable } from '../repositories/ConsumableRepository';
 
 describe('ConsumableService', () => {
   let service: ConsumableService;

@@ -585,6 +585,70 @@ export class TicketRepository extends BaseRepository<Ticket> {
 
     return countResult[0]?.val ?? 0;
   }
+
+  /**
+   * Retrieves the currently active ticket for a specific equipment asset and tenant.
+   *
+   * @param equipmentId - Equipment UUID
+   * @param tenantId - Tenant UUID
+   * @returns Active Ticket entity or null
+   */
+  async findActiveByAgent(equipmentId: string, tenantId: string): Promise<Ticket | null> {
+    const activeStatuses: TicketStatus[] = [TicketStatus.OPEN, TicketStatus.IN_PROGRESS];
+    const results = await db
+      .select({ id: tickets.id })
+      .from(tickets)
+      .where(
+        and(
+          eq(tickets.equipment_id, equipmentId),
+          eq(tickets.tenant_id, tenantId),
+          inArray(tickets.status, activeStatuses)
+        )
+      )
+      .orderBy(desc(tickets.created_at))
+      .limit(1);
+
+    if (results.length === 0) {
+      return null;
+    }
+
+    return this.findById(results[0].id);
+  }
+
+  /**
+   * Retrieves ticket history for a specific equipment asset and tenant.
+   *
+   * @param equipmentId - Equipment UUID
+   * @param tenantId - Tenant UUID
+   * @param limit - Maximum number of tickets to retrieve (default 20)
+   * @returns Array of Ticket entities
+   */
+  async findByAgent(equipmentId: string, tenantId: string, limit = 20): Promise<Ticket[]> {
+    const results = await db
+      .select({ id: tickets.id })
+      .from(tickets)
+      .where(
+        and(
+          eq(tickets.equipment_id, equipmentId),
+          eq(tickets.tenant_id, tenantId)
+        )
+      )
+      .orderBy(desc(tickets.created_at))
+      .limit(limit);
+
+    if (results.length === 0) {
+      return [];
+    }
+
+    const ticketList: Ticket[] = [];
+    for (const row of results) {
+      const t = await this.findById(row.id);
+      if (t) {
+        ticketList.push(t);
+      }
+    }
+    return ticketList;
+  }
 }
 
 export const ticketRepository = new TicketRepository();

@@ -1,9 +1,7 @@
 import { ticketRepository, TicketRepository } from '@modules/helpdesk/tickets/repositories/TicketRepository';
 import { ticketAccessPolicy, TicketAccessPolicy } from '@shared/policies/TicketAccessPolicy';
 import { NotFoundError } from '@shared/errors';
-import { Ticket, TicketFilters, UserContext, UserRole, AgentPayload, TicketStatus } from '@shared/types';
-import { db, tickets } from '@shared/db';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { Ticket, TicketFilters, UserContext, UserRole, AgentPayload } from '@shared/types';
 
 /**
  * Domain service for querying tickets, enforcing tenant isolation, role-based visibility, and status metrics.
@@ -71,25 +69,7 @@ export class TicketQueryService {
    * @returns Enriched active Ticket entity or null if none is currently active
    */
   async getActiveTicketForAgent(agent: AgentPayload): Promise<Ticket | null> {
-    const activeStatuses: TicketStatus[] = [TicketStatus.OPEN, TicketStatus.IN_PROGRESS];
-    const results = await db
-      .select({ id: tickets.id })
-      .from(tickets)
-      .where(
-        and(
-          eq(tickets.equipment_id, agent.equipmentId),
-          eq(tickets.tenant_id, agent.tenantId),
-          inArray(tickets.status, activeStatuses)
-        )
-      )
-      .orderBy(desc(tickets.created_at))
-      .limit(1);
-
-    if (results.length === 0) {
-      return null;
-    }
-
-    return this.ticketRepo.findById(results[0].id);
+    return this.ticketRepo.findActiveByAgent(agent.equipmentId, agent.tenantId);
   }
 
   /**
@@ -100,30 +80,7 @@ export class TicketQueryService {
    * @returns Array of enriched Ticket entities
    */
   async getTicketsForAgent(agent: AgentPayload, limit = 20): Promise<Ticket[]> {
-    const results = await db
-      .select({ id: tickets.id })
-      .from(tickets)
-      .where(
-        and(
-          eq(tickets.equipment_id, agent.equipmentId),
-          eq(tickets.tenant_id, agent.tenantId)
-        )
-      )
-      .orderBy(desc(tickets.created_at))
-      .limit(limit);
-
-    if (results.length === 0) {
-      return [];
-    }
-
-    const ticketList: Ticket[] = [];
-    for (const row of results) {
-      const t = await this.ticketRepo.findById(row.id);
-      if (t) {
-        ticketList.push(t);
-      }
-    }
-    return ticketList;
+    return this.ticketRepo.findByAgent(agent.equipmentId, agent.tenantId, limit);
   }
 }
 

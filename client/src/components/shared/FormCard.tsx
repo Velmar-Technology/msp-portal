@@ -71,7 +71,7 @@ export function FormCard({
   );
 }
 
-export interface FormCardBodyProps extends React.HTMLAttributes<HTMLDivElement> {}
+export type FormCardBodyProps = React.HTMLAttributes<HTMLDivElement>;
 
 /**
  * FormCardBody sub-component for freeform or un-divided form content.
