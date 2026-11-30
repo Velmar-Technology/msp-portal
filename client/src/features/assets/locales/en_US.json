@@ -1,0 +1,75 @@
+{
+  "nav": {
+    "assets": "Assets",
+    "hardware": "Hardware",
+    "itAssets": "IT Assets"
+  },
+  "assets": {
+    "title": "Asset Inventory",
+    "description": "Track and manage hardware, network appliances, and software licenses.",
+    "newAsset": "New Asset",
+    "searchPlaceholder": "Search by name, model, serial...",
+    "statusFilter": "Status",
+    "metrics": {
+      "total": "Total Assets",
+      "active": "Active & Deployed",
+      "maintenance": "Under Maintenance"
+    },
+    "tabs": {
+      "all": "All",
+      "hardware": "Hardware",
+      "network": "Network",
+      "software": "Software",
+      "peripheral": "Peripherals",
+      "itAssets": "IT Assets",
+      "consumables": "Consumables & Supplies"
+    },
+    "status": {
+      "all": "All Statuses",
+      "active": "Active",
+      "maintenance": "Maintenance",
+      "inStorage": "In Storage",
+      "decommissioned": "Decommissioned"
+    },
+    "headers": {
+      "name": "Asset",
+      "type": "Type",
+      "status": "Status",
+      "makeModel": "Make / Model",
+      "serial": "Serial Number",
+      "assigned": "Assigned To"
+    },
+    "empty": {
+      "title": "No IT assets found",
+      "description": "Get started by registering hardware, software, or network assets."
+    },
+    "modal": {
+      "createTitle": "Register New IT Asset",
+      "editTitle": "Edit IT Asset"
+    },
+    "fields": {
+      "name": "Asset Name",
+      "type": "Type",
+      "status": "Status",
+      "manufacturer": "Manufacturer",
+      "model": "Model",
+      "serialNumber": "Serial / Tag",
+      "notes": "Notes & Runbook"
+    },
+    "placeholders": {
+      "name": "e.g., Core Router, Dev Laptop",
+      "notes": "Optional deployment details or locations"
+    },
+    "messages": {
+      "createSuccess": "Asset registered successfully",
+      "updateSuccess": "Asset updated successfully",
+      "deleteSuccess": "Asset deleted successfully",
+      "deleteError": "Failed to delete asset",
+      "error": "Failed to save asset. Please try again."
+    },
+    "deleteConfirm": {
+      "title": "Delete Asset?",
+      "description": "This will soft-delete {{name}} from the active inventory. Linked device mappings will be detached."
+    }
+  }
+}

@@ -1,7 +1,7 @@
 name: Nightly Build & Publish
 
-# Automated Nightly Pipeline (Option A — Safe Build & Publish):
-#   Schedule: 04:00 UTC (00:00 AST) daily
+# Nightly Pipeline (Safe Build & Publish — Manual On-Demand):
+#   Schedule: Retired (previously 04:00 UTC daily). Triggered on-demand via workflow_dispatch.
 #   Flow: prepare -> quality gates -> build & push (parallel) -> security scan -> notify
 #   Note: Publishes validated container images to GHCR without mutating Portainer or production.
 #
@@ -13,9 +13,6 @@ name: Nightly Build & Publish
 #   DEPLOY_WEBHOOK_URL                             - Optional Slack/Discord/Teams notification webhook
 
 on:
-  schedule:
-    # Runs at 04:00 UTC (00:00 AST Dominican Republic time) every night
-    - cron: '0 4 * * *'
   workflow_dispatch:
     inputs:
       skipSecurityGate:

@@ -1,0 +1,4 @@
+code,module,description,roles
+users:read,base.users,View workspace users and profile directory,ADMIN|TECHNICIAN|CLIENT
+users:manage,base.users,Create invite and manage users,ADMIN
+roles:manage,base.users,Assign dynamic roles and permissions,ADMIN

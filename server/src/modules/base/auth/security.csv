@@ -1,0 +1,3 @@
+code,module,description,roles
+auth:session:read,base.auth,View active sessions and audit devices,ADMIN|TECHNICIAN|CLIENT|GUEST
+auth:session:revoke,base.auth,Revoke active authentication sessions,ADMIN

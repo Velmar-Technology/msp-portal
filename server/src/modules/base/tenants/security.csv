@@ -1,0 +1,3 @@
+code,module,description,roles
+tenants:read,base.tenants,View tenant details and configuration,ADMIN|TECHNICIAN
+tenants:manage,base.tenants,Update tenant settings and lifecycle status,ADMIN

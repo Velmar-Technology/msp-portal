@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Key, Eye, EyeOff, CheckCircle2, XCircle, ShieldCheck, Cpu, Copy, Check, Terminal } from "lucide-react";
-import { Page } from "@/components/Page";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { Key, Eye, EyeOff, CheckCircle2, XCircle, ShieldCheck, Cpu, Copy, Check, Terminal, Sparkles } from "lucide-react";
+import { PageShell } from "@/components/layout/PageShell";
+import { SectionHeader, ListGroup, ListItem } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -211,149 +211,150 @@ export function ByokSettingsPage() {
     setTimeout(() => setCopied(false), 2500);
   };
 
-  return (
-    <Page>
-      <Page.Header>
-        <Page.Breadcrumbs className="mb-2 text-muted-foreground text-xs" />
-        <Page.HeaderRow>
-          <Page.TitleGroup>
-            <Page.Title>{t("byok.pageTitle", "Inteligencia Artificial & Calidad CAF")}</Page.Title>
-            <Page.Description>
-              {t(
-                "byok.pageDesc",
-                "Configure su propia clave de API (OpenAI o Anthropic). Sus datos están protegidos bajo la Ley 172-13 con anonimización en memoria.",
-              )}
-            </Page.Description>
-          </Page.TitleGroup>
-          <Page.Actions>
-            {isStatusLoading ? (
-              <Badge variant="secondary" className="h-7">
-                {t("common.loading", "Cargando...")}
-              </Badge>
-            ) : byokStatus?.isConfigured ? (
-              <Badge variant="outline" className="h-7 gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                {t("byok.statusConfigured", "Configurado")}
-              </Badge>
-            ) : (
-              <Badge
-                variant="outline"
-                className="h-7 gap-1 text-amber-600 border-amber-300 bg-amber-50 dark:bg-amber-950/20"
-              >
-                <XCircle className="h-3.5 w-3.5" />
-                {t("byok.statusPending", "Sin Configurar")}
-              </Badge>
-            )}
-          </Page.Actions>
-        </Page.HeaderRow>
-      </Page.Header>
+  const tabs = [
+    {
+      id: "web-config",
+      label: t("byok.tabWeb", "Configuración Web"),
+      icon: Cpu,
+    },
+    {
+      id: "desktop-mcp",
+      label: t("byok.tabDesktop", "Claude Desktop / Cursor"),
+      icon: Terminal,
+    },
+  ];
 
-      <div className="mb-6">
-        <Page.Tabs
-          activeTab={activeTab}
-          onTabChange={handleTabChange}
-          tabs={[
-            {
-              id: "web-config",
-              label: t("byok.tabWeb", "Configuración Web"),
-              icon: Cpu,
-            },
-            {
-              id: "desktop-mcp",
-              label: t("byok.tabDesktop", "Claude Desktop / Cursor"),
-              icon: Terminal,
-            },
-          ]}
-        />
-      </div>
+  return (
+    <PageShell
+      variant="constrained"
+      title={t("byok.pageTitle", "Inteligencia Artificial & Calidad CAF")}
+      subtitle={t(
+        "byok.pageDesc",
+        "Configure su propia clave de API (OpenAI o Anthropic). Sus datos están protegidos bajo la Ley 172-13 con anonimización en memoria.",
+      )}
+      actions={
+        isStatusLoading ? (
+          <Badge variant="secondary" className="h-7">
+            {t("common.loading", "Cargando...")}
+          </Badge>
+        ) : byokStatus?.isConfigured ? (
+          <Badge variant="outline" className="h-7 gap-1">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            {t("byok.statusConfigured", "Configurado")}
+          </Badge>
+        ) : (
+          <Badge
+            variant="outline"
+            className="h-7 gap-1 text-amber-600 border-amber-300 bg-amber-50 dark:bg-amber-950/20"
+          >
+            <XCircle className="h-3.5 w-3.5" />
+            {t("byok.statusPending", "Sin Configurar")}
+          </Badge>
+        )
+      }
+      tabs={tabs}
+      activeTab={activeTab}
+      onTabChange={handleTabChange}
+    >
 
       {/* Tab 1: Web Portal Configuration */}
       {activeTab === "web-config" && (
-        <div className="space-y-4 pt-2">
-          <Card>
-            <form onSubmit={handleSaveConfig}>
-              <CardHeader className="pb-4">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Key className="h-4 w-4 text-primary" />
-                  {t("byok.formTitle", "Credenciales del Centro Educativo")}
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  {t(
-                    "byok.formDesc",
-                    "Velmar Technology nunca le cobrará por el consumo de tokens. El consumo se factura directamente a la cuenta de su institución en OpenAI o Anthropic.",
-                  )}
-                </CardDescription>
-              </CardHeader>
+        <form onSubmit={handleSaveConfig} className="space-y-6 pt-2">
+          <div className="space-y-3">
+            <SectionHeader
+              title={t("byok.formTitle", "Credenciales del Centro Educativo")}
+              description={t(
+                "byok.formDesc",
+                "Velmar Technology nunca le cobrará por el consumo de tokens. El consumo se factura directamente a la cuenta de su institución en OpenAI o Anthropic.",
+              )}
+            />
+            <ListGroup>
+              {/* Row 1: AI Provider */}
+              <ListItem
+                leading={<Cpu className="h-4 w-4 text-muted-foreground" />}
+                title={
+                  <Label htmlFor="byok-provider" className="cursor-pointer font-medium text-foreground">
+                    {t("byok.providerLabel", "Proveedor de Inteligencia Artificial")}
+                  </Label>
+                }
+                description={t("byok.providerDesc", "Plataforma proveedora del modelo LLM")}
+                trailing={
+                  <Select value={provider} onValueChange={(val) => handleProviderChange(val as ByokProvider)}>
+                    <SelectTrigger id="byok-provider" className="w-[180px] sm:w-[220px] h-7 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="openai">OpenAI</SelectItem>
+                      <SelectItem value="anthropic">Anthropic</SelectItem>
+                      <SelectItem value="gemini">Google Gemini</SelectItem>
+                      <SelectItem value="custom">Local</SelectItem>
+                    </SelectContent>
+                  </Select>
+                }
+              />
 
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Provider Selector */}
-                  <div className="space-y-1.5">
-                    <Label htmlFor="byok-provider" className="text-xs font-medium">
-                      {t("byok.providerLabel", "Proveedor de Inteligencia Artificial")}
-                    </Label>
-                    <Select value={provider} onValueChange={(val) => handleProviderChange(val as ByokProvider)}>
-                      <SelectTrigger id="byok-provider" className="w-full h-7 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="openai">OpenAI</SelectItem>
-                        <SelectItem value="anthropic">Anthropic</SelectItem>
-                        <SelectItem value="gemini">Google Gemini</SelectItem>
-                        <SelectItem value="custom">Local</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+              {/* Row 2: Model */}
+              <ListItem
+                leading={<Sparkles className="h-4 w-4 text-muted-foreground" />}
+                title={
+                  <Label htmlFor="byok-model" className="cursor-pointer font-medium text-foreground">
+                    {t("byok.modelLabel", "Modelo")}
+                  </Label>
+                }
+                description={t("byok.modelDesc", "Versión del modelo de lenguaje para auditorías")}
+                trailing={
+                  <Select value={model} onValueChange={(val) => setModel(val)}>
+                    <SelectTrigger id="byok-model" className="w-[180px] sm:w-[220px] h-7 text-xs">
+                      <SelectValue placeholder={t("byok.selectModel", "Seleccionar modelo...")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {modelOptions.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value} className="text-xs">
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                }
+              />
 
-                  {/* Model Selector */}
-                  <div className="space-y-1.5">
-                    <Label htmlFor="byok-model" className="text-xs font-medium">
-                      {t("byok.modelLabel", "Modelo")}
-                    </Label>
-                    <Select value={model} onValueChange={(val) => setModel(val)}>
-                      <SelectTrigger id="byok-model" className="w-full h-7 text-xs">
-                        <SelectValue placeholder={t("byok.selectModel", "Seleccionar modelo...")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {modelOptions.map((opt) => (
-                          <SelectItem key={opt.value} value={opt.value} className="text-xs">
-                            {opt.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                {/* Base URL for Custom */}
-                {provider === "custom" && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="byok-baseurl" className="text-xs font-medium">
+              {/* Row 3 (Conditional): Base URL for Local */}
+              {provider === "custom" && (
+                <ListItem
+                  leading={<Terminal className="h-4 w-4 text-muted-foreground" />}
+                  title={
+                    <Label htmlFor="byok-baseurl" className="cursor-pointer font-medium text-foreground">
                       {t("byok.baseUrlLabel", "URL Base del Servidor Local / Proxy")}
                     </Label>
+                  }
+                  description="Endpoint compatible con OpenAI (e.g., Ollama / vLLM)"
+                  trailing={
                     <Input
                       id="byok-baseurl"
                       value={baseUrl}
                       onChange={(e) => setBaseUrl(e.target.value)}
                       placeholder="http://localhost:11434/v1"
-                      className="h-7 text-xs font-mono"
+                      className="w-[200px] sm:w-[260px] h-7 text-xs font-mono"
                     />
-                  </div>
-                )}
+                  }
+                />
+              )}
 
-                {/* API Key Input */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="byok-key" className="text-xs font-medium">
-                      {t("byok.apiKeyLabel", "Clave Secreta de API (API Key)")}
-                    </Label>
-                    {byokStatus?.isConfigured && (
-                      <span className="text-[11px] text-muted-foreground font-mono">
-                        {t("byok.currentKey", "Actual:")} {byokStatus.keyMasked}
-                      </span>
-                    )}
-                  </div>
-                  <div className="relative">
+              {/* Row 4: API Key */}
+              <ListItem
+                leading={<Key className="h-4 w-4 text-muted-foreground" />}
+                title={
+                  <Label htmlFor="byok-key" className="cursor-pointer font-medium text-foreground">
+                    {t("byok.apiKeyLabel", "Clave Secreta de API (API Key)")}
+                  </Label>
+                }
+                description={
+                  byokStatus?.isConfigured
+                    ? `${t("byok.currentKey", "Actual:")} ${byokStatus.keyMasked}`
+                    : t("byok.keyPlaceholderDesc", "Clave privada cifrada con AES-256-GCM")
+                }
+                trailing={
+                  <div className="relative w-[220px] sm:w-[280px]">
                     <Input
                       id="byok-key"
                       type={showKey ? "text" : "password"}
@@ -364,7 +365,7 @@ export function ByokSettingsPage() {
                       }}
                       placeholder={
                         byokStatus?.isConfigured
-                          ? "•••••••••••••••••••••••••••••••• (Ingrese nueva para cambiar)"
+                          ? "••••••••••••••••••••••••••••••••"
                           : provider === "openai"
                             ? "sk-proj-..."
                             : provider === "gemini"
@@ -373,141 +374,137 @@ export function ByokSettingsPage() {
                       }
                       className="h-7 text-xs font-mono pr-8"
                     />
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() => setShowKey(!showKey)}
-                      className="absolute right-2 top-1.5 text-muted-foreground hover:text-foreground"
+                      className="absolute right-0 top-0 h-7 w-7 text-muted-foreground hover:text-foreground"
+                      aria-label={showKey ? "Hide API key" : "Show API key"}
                     >
-                      {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
+                      {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    </Button>
                   </div>
-                </div>
+                }
+              />
+            </ListGroup>
+          </div>
 
-                {/* Test Feedback */}
-                {testResult && (
-                  <Alert variant={testResult.success ? "default" : "destructive"} className="py-2 px-3 text-xs">
-                    <div className="flex items-center gap-2">
-                      {testResult.success ? (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                      ) : (
-                        <XCircle className="h-4 w-4" />
-                      )}
-                      <div>
-                        <AlertTitle className="text-xs font-semibold">
-                          {testResult.success
-                            ? t("byok.testSuccessTitle", "Conexión Exitosa")
-                            : t("byok.testFailTitle", "Error de Validación")}
-                          {testResult.latencyMs && ` (${testResult.latencyMs}ms)`}
-                        </AlertTitle>
-                        <AlertDescription className="text-[11px]">{testResult.message}</AlertDescription>
-                      </div>
-                    </div>
-                  </Alert>
+          {/* Test Feedback Alert */}
+          {testResult && (
+            <Alert variant={testResult.success ? "default" : "destructive"} className="py-2.5 px-3 text-xs">
+              <div className="flex items-center gap-2">
+                {testResult.success ? (
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                ) : (
+                  <XCircle className="h-4 w-4" />
                 )}
-
-                {/* Privacy Badge Guarantee */}
-                <div className="flex items-center gap-2 p-2.5 rounded-md bg-muted/40 text-muted-foreground text-xs">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <span>
-                    {t(
-                      "byok.privacyNotice",
-                      "Garantía Ley 172-13: Su clave se cifra con AES-256-GCM en el servidor. Todas las peticiones son anonimizadas localmente antes de enviarse al proveedor.",
-                    )}
-                  </span>
+                <div>
+                  <AlertTitle className="text-xs font-semibold">
+                    {testResult.success
+                      ? t("byok.testSuccessTitle", "Conexión Exitosa")
+                      : t("byok.testFailTitle", "Error de Validación")}
+                    {testResult.latencyMs && ` (${testResult.latencyMs}ms)`}
+                  </AlertTitle>
+                  <AlertDescription className="text-[11px]">{testResult.message}</AlertDescription>
                 </div>
-              </CardContent>
+              </div>
+            </Alert>
+          )}
 
-              <CardFooter className="flex items-center justify-between border-t pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleTestConnection}
-                  disabled={testMutation.isPending || !apiKey.trim()}
-                  className="h-7 text-xs"
-                >
-                  <Cpu className="h-3.5 w-3.5 mr-1" />
-                  {testMutation.isPending ? t("byok.testing", "Probando...") : t("byok.testBtn", "Probar Conexión")}
-                </Button>
+          {/* Privacy Guarantee Note */}
+          <div className="flex items-center gap-2 p-3 rounded-lg border border-border/50 bg-muted/30 text-muted-foreground text-xs">
+            <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
+            <span>
+              {t(
+                "byok.privacyNotice",
+                "Garantía Ley 172-13: Su clave se cifra con AES-256-GCM en el servidor. Todas las peticiones son anonimizadas localmente antes de enviarse al proveedor.",
+              )}
+            </span>
+          </div>
 
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={saveMutation.isPending || (!apiKey.trim() && !isAlreadyConfigured)}
-                  className="h-7 text-xs"
-                >
-                  {saveMutation.isPending
-                    ? t("byok.saving", "Guardando...")
-                    : t("byok.saveBtn", "Guardar Credenciales")}
-                </Button>
-              </CardFooter>
-            </form>
-          </Card>
-        </div>
+          {/* Action Row */}
+          <div className="flex items-center justify-between border-t border-border/50 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleTestConnection}
+              disabled={testMutation.isPending || !apiKey.trim()}
+              className="h-7 text-xs"
+            >
+              <Cpu className="h-3.5 w-3.5 mr-1" />
+              {testMutation.isPending ? t("byok.testing", "Probando...") : t("byok.testBtn", "Probar Conexión")}
+            </Button>
+
+            <Button
+              type="submit"
+              size="sm"
+              disabled={saveMutation.isPending || (!apiKey.trim() && !isAlreadyConfigured)}
+              className="h-7 text-xs"
+            >
+              {saveMutation.isPending
+                ? t("byok.saving", "Guardando...")
+                : t("byok.saveBtn", "Guardar Credenciales")}
+            </Button>
+          </div>
+        </form>
       )}
 
       {/* Tab 2: Desktop MCP Zero-Secret Setup */}
       {activeTab === "desktop-mcp" && (
         <div className="space-y-4 pt-2">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Terminal className="h-4 w-4 text-primary" />
-                {t("byok.mcpSetupTitle", "Conexión de Escritorio (Cero-Secreto)")}
-              </CardTitle>
-              <CardDescription className="text-xs">
+          <SectionHeader
+            title={t("byok.mcpSetupTitle", "Conexión de Escritorio (Cero-Secreto)")}
+            description={t(
+              "byok.mcpSetupDesc",
+              "Configure Claude Desktop o Cursor para auditar documentos CAF directamente desde su entorno de trabajo. ¡Nunca coloque sus claves maestras de OpenAI en archivos JSON locales!",
+            )}
+          />
+          <div className="rounded-lg border border-border/70 bg-card p-4 sm:p-6 space-y-4 shadow-subtle">
+            <div className="text-xs space-y-1 text-muted-foreground">
+              <p>
+                {t("byok.mcpStep1Prefix", "1. Abra el archivo de configuración de Claude Desktop (")}
+                <code className="text-[11px] bg-muted px-1 py-0.5 rounded">claude_desktop_config.json</code>
+                {t("byok.mcpStep1Suffix", ").")}
+              </p>
+              <p>
                 {t(
-                  "byok.mcpSetupDesc",
-                  "Configure Claude Desktop o Cursor para auditar documentos CAF directamente desde su entorno de trabajo. ¡Nunca coloque sus claves maestras de OpenAI en archivos JSON locales!",
+                  "byok.mcpStep2",
+                  "2. Pegue el siguiente bloque pre-autenticado con el identificador de su centro:",
                 )}
-              </CardDescription>
-            </CardHeader>
+              </p>
+            </div>
 
-            <CardContent className="space-y-3">
-              <div className="text-xs space-y-1 text-muted-foreground">
-                <p>
-                  {t("byok.mcpStep1Prefix", "1. Abra el archivo de configuración de Claude Desktop (")}
-                  <code className="text-[11px] bg-muted px-1 py-0.5 rounded">claude_desktop_config.json</code>
-                  {t("byok.mcpStep1Suffix", ").")}
-                </p>
-                <p>
-                  {t(
-                    "byok.mcpStep2",
-                    "2. Pegue el siguiente bloque pre-autenticado con el identificador de su centro:",
-                  )}
-                </p>
-              </div>
+            <div className="relative">
+              <pre className="p-3 bg-muted text-foreground rounded-md text-xs font-mono overflow-x-auto border border-border">
+                {desktopConfigJson}
+              </pre>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={handleCopyJson}
+                className="absolute top-2 right-2 h-6 px-2 text-[11px] gap-1"
+              >
+                {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                {copied ? t("common.copied", "Copied") : t("common.copy", "Copy")}
+              </Button>
+            </div>
 
-              <div className="relative">
-                <pre className="p-3 bg-muted text-foreground rounded-md text-xs font-mono overflow-x-auto border border-border">
-                  {desktopConfigJson}
-                </pre>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={handleCopyJson}
-                  className="absolute top-2 right-2 h-6 px-2 text-[11px] gap-1"
-                >
-                  {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
-                  {copied ? t("common.copied", "Copied") : t("common.copy", "Copy")}
-                </Button>
-              </div>
-
-              <div className="p-2.5 rounded-md border border-blue-200 bg-blue-50/50 dark:bg-blue-950/20 text-blue-900 dark:text-blue-200 text-xs">
-                <p className="font-semibold mb-0.5">
-                  🛡️ {t("byok.zeroSecretGuarantee", "Garantía de Seguridad Cero-Secreto:")}
-                </p>
-                <p className="text-[11px] leading-relaxed">
-                  {t(
-                    "byok.zeroSecretDetail",
-                    "El servidor MCP de Velmar resuelve su clave de API cifrada bajo demanda utilizando la conexión web de arriba. Si cambia de clave o revoca accesos, se actualiza automáticamente sin tocar su computadora.",
-                  )}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+            <div className="p-3 rounded-md border border-blue-200/60 bg-blue-50/50 dark:bg-blue-950/20 text-blue-900 dark:text-blue-200 text-xs">
+              <p className="font-semibold mb-0.5">
+                🛡️ {t("byok.zeroSecretGuarantee", "Garantía de Seguridad Cero-Secreto:")}
+              </p>
+              <p className="text-[11px] leading-relaxed">
+                {t(
+                  "byok.zeroSecretDetail",
+                  "El servidor MCP de Velmar resuelve su clave de API cifrada bajo demanda utilizando la conexión web de arriba. Si cambia de clave o revoca accesos, se actualiza automáticamente sin tocar su computadora.",
+                )}
+              </p>
+            </div>
+          </div>
         </div>
       )}
-    </Page>
+    </PageShell>
   );
 }

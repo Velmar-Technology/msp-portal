@@ -39,6 +39,7 @@ tmp/
 temp/
 scratch/
 *.csv
+!**/security.csv
 velmar_avatar_monogram.jpg
 
 # Rust
@@ -60,3 +61,9 @@ graphify-out/
 
 # MCP Local Configuration
 .agents/mcp_config.json
+
+# Auto-generated domain registries (zero-touch feature discovery)
+*.generated.ts
+
+# References
+.refs/

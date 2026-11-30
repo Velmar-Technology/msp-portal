@@ -5,18 +5,8 @@ import { RouteSuspenseWrapper, ContentPageSkeleton } from "@/components/skeleton
 import { RouteGuard } from "./routeUtils";
 import { DocumentTitle } from "./useDocumentTitle";
 import { publicRoutes } from "./publicRoutes";
+import { getDiscoveredFeatureRoutes } from "./featureRegistry";
 import { authRoutes } from "@/features/auth";
-import { dashboardRoutes } from "@/features/dashboard";
-import { ticketRoutes } from "@/features/tickets";
-import { billingRoutes } from "@/features/billing";
-import { subscriptionRoutes } from "@/features/subscriptions";
-import { equipmentRoutes } from "@/features/equipment";
-import { rmmRoutes } from "@/features/rmm";
-import { crmRoutes } from "@/features/crm";
-import { financialRoutes } from "@/features/financial";
-import { usersRoutes } from "@/features/users";
-import { settingsRoutes } from "@/features/settings";
-import { systemRoutes } from "@/features/system";
 import type { AppRouteObject } from "./types";
 
 const NotFoundPage = lazyWithRetry(() => import("@/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
@@ -32,7 +22,11 @@ function applyGuards(routes: AppRouteObject[]): RouteObject[] {
     let element = route.element;
     if (element && !isPublic) {
       element = (
-        <RouteGuard allowedRoles={handle?.allowedRoles} requiredFeature={handle?.requiredFeature}>
+        <RouteGuard
+          allowedRoles={handle?.allowedRoles}
+          requiredPermission={handle?.requiredPermission}
+          requiredFeature={handle?.requiredFeature}
+        >
           {element}
         </RouteGuard>
       );
@@ -53,19 +47,7 @@ function applyGuards(routes: AppRouteObject[]): RouteObject[] {
   });
 }
 
-const protectedFeatureRoutes: RouteObject[] = applyGuards([
-  ...dashboardRoutes,
-  ...ticketRoutes,
-  ...billingRoutes,
-  ...subscriptionRoutes,
-  ...equipmentRoutes,
-  ...rmmRoutes,
-  ...crmRoutes,
-  ...financialRoutes,
-  ...usersRoutes,
-  ...settingsRoutes,
-  ...systemRoutes,
-]);
+const protectedFeatureRoutes: RouteObject[] = applyGuards(getDiscoveredFeatureRoutes());
 
 /**
  * SOTA Application Data Router (createBrowserRouter).

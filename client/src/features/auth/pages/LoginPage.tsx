@@ -16,7 +16,7 @@ import {
 import logoUrl from "@/assets/logo.png";
 import { useTranslation } from "react-i18next";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
+import { GoogleLoginButton } from "../components/GoogleLoginButton";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -501,7 +501,7 @@ export function LoginPage() {
 
               <p className="mt-4 sm:mt-6 text-center text-xs text-muted-foreground">
                 {t("login.dontHaveAccount")}{" "}
-                <Link to="/register" className="text-primary font-bold hover:underline">
+                <Link to="/base/register" className="text-primary font-bold hover:underline">
                   {t("login.createAccount")}
                 </Link>
               </p>

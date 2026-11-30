@@ -49,6 +49,9 @@ describe("routeUtils", () => {
     it("should return /tech/dashboard for TECHNICIAN", () => {
       expect(getRoleFallbackPath("TECHNICIAN")).toBe("/tech/dashboard");
     });
+    it("should return /helpdesk/tickets for GUEST", () => {
+      expect(getRoleFallbackPath("GUEST")).toBe("/helpdesk/tickets");
+    });
 
     it("should return /dashboard for other roles", () => {
       expect(getRoleFallbackPath("CLIENT")).toBe("/dashboard");
@@ -72,7 +75,7 @@ describe("routeUtils", () => {
       expect(screen.getByLabelText("Loading page content")).toBeInTheDocument();
     });
 
-    it("should redirect to /login when unauthenticated", () => {
+    it("should redirect to /base/login when unauthenticated", () => {
       mockUseAuth.mockReturnValue({ isLoading: false, isAuthenticated: false, user: null });
 
       render(
@@ -86,7 +89,7 @@ describe("routeUtils", () => {
                 </RouteGuard>
               }
             />
-            <Route path="/login" element={<div>Login Page</div>} />
+            <Route path="/base/login" element={<div>Login Page</div>} />
           </Routes>
         </MemoryRouter>
       );

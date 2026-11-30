@@ -1,27 +1,11 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import i18n from "i18next";
-import {
-  LayoutDashboard,
-  Ticket,
-  User,
-  Users,
-  Shield,
-  Settings,
-  Laptop,
-  Landmark,
-  Calendar,
-  Download,
-  Activity,
-  Target,
-  KeyRound,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useEntitlements } from "@/hooks/useEntitlements";
 import { subscriptionService, planService, type Plan, type Subscription } from "@/features/subscriptions";
-import { FEATURE_CODES } from "@/constants/subscriptions";
+import { mergeFeatureNavItems } from "@/routes/featureRegistry";
 import type { NavKey } from "@shared/contracts";
 
 export interface NavSubItem {
@@ -35,74 +19,19 @@ export interface NavItem {
   icon: LucideIcon;
   labelKey: string;
   groupLabelKey?: string;
+  order?: number;
   items?: NavSubItem[];
   requiredFeature?: string;
   counterKey?: NavKey;
 }
 
-const clientNavItems: NavItem[] = [
-  { to: "/dashboard", icon: LayoutDashboard, labelKey: "dashboard", groupLabelKey: "sidebar.groups.operations" },
-  { to: "/devices", icon: Laptop, labelKey: "devices", requiredFeature: FEATURE_CODES.RMM_PATCH_MANAGEMENT, counterKey: "devices" },
-  { to: "/resources", icon: Download, labelKey: "resources", requiredFeature: FEATURE_CODES.CLOUD_STORAGE },
-  { to: "/password-manager", icon: KeyRound, labelKey: "passwordManager", requiredFeature: FEATURE_CODES.PASSWORD_MANAGER },
-  { to: "/settings/ai", icon: Sparkles, labelKey: "cafAiSettings", requiredFeature: FEATURE_CODES.CAF_EDUCATION_AGENT },
-  { to: "/maintenance", icon: Calendar, labelKey: "maintenance", requiredFeature: FEATURE_CODES.RMM_PATCH_MANAGEMENT, counterKey: "maintenance" },
-  { to: "/tickets", icon: Ticket, labelKey: "myTickets", counterKey: "tickets" },
-  {
-    to: "/account-group",
-    icon: User,
-    labelKey: "account",
-    groupLabelKey: "sidebar.groups.account",
-    items: [
-      { to: "/profile", labelKey: "profile" },
-      { to: "/notifications/preferences", labelKey: "notificationPreferences" },
-      { to: "/plans", labelKey: "plans" },
-      { to: "/billing", labelKey: "billing", counterKey: "billing" },
-    ],
-  },
-];
+const baseClientNavItems: NavItem[] = [];
+const baseTechNavItems: NavItem[] = [];
+const baseAdminNavItems: NavItem[] = [];
 
-const techNavItems: NavItem[] = [
-  { to: "/tech/dashboard", icon: LayoutDashboard, labelKey: "dashboard", groupLabelKey: "sidebar.groups.operations" },
-  { to: "/maintenance", icon: Calendar, labelKey: "maintenance", counterKey: "maintenance" },
-  { to: "/tickets", icon: Ticket, labelKey: "myTickets", counterKey: "tickets" },
-  {
-    to: "/account-group",
-    icon: User,
-    labelKey: "account",
-    groupLabelKey: "sidebar.groups.account",
-    items: [
-      { to: "/profile", labelKey: "profile" },
-      { to: "/notifications/preferences", labelKey: "notificationPreferences" },
-    ],
-  },
-];
-
-const adminNavItems: NavItem[] = [
-  { to: "/dashboard", icon: Shield, labelKey: "adminDashboard", groupLabelKey: "sidebar.groups.management" },
-  { to: "/crm", icon: Target, labelKey: "crm", counterKey: "crm" },
-  { to: "/financial", icon: Landmark, labelKey: "financial" },
-  { to: "/admin/users", icon: Users, labelKey: "userManagement" },
-  { to: "/admin/api-status", icon: Activity, labelKey: "apiStatus" },
-  { to: "/devices", icon: Laptop, labelKey: "devices", groupLabelKey: "sidebar.groups.operations", counterKey: "devices" },
-  { to: "/resources", icon: Download, labelKey: "resources" },
-  { to: "/password-manager", icon: KeyRound, labelKey: "passwordManager" },
-  { to: "/settings/ai", icon: Sparkles, labelKey: "cafAiSettings" },
-  { to: "/maintenance", icon: Calendar, labelKey: "maintenance", counterKey: "maintenance" },
-  { to: "/tickets", icon: Ticket, labelKey: "allTickets", counterKey: "tickets" },
-  {
-    to: "/settings-group",
-    icon: Settings,
-    labelKey: "settings",
-    groupLabelKey: "sidebar.groups.account",
-    items: [
-      { to: "/profile", labelKey: "profile" },
-      { to: "/notifications/preferences", labelKey: "notificationPreferences" },
-      { to: "/plans", labelKey: "plans" },
-      { to: "/billing", labelKey: "billing", counterKey: "billing" },
-    ],
-  },
-];
+const clientNavItems: NavItem[] = mergeFeatureNavItems(baseClientNavItems, "CLIENT");
+const techNavItems: NavItem[] = mergeFeatureNavItems(baseTechNavItems, "TECHNICIAN");
+const adminNavItems: NavItem[] = mergeFeatureNavItems(baseAdminNavItems, "ADMIN");
 
 export function useSidebar() {
   const { user } = useAuth();
@@ -168,6 +97,15 @@ export function useSidebar() {
 
   const navItems = useMemo(() => {
     if (!user || isPublicLegalPage) return [];
+    if (Array.isArray(user.permissions)) {
+      if (user.role === "ADMIN") {
+        return mergeFeatureNavItems(baseAdminNavItems, "ADMIN", undefined, user.permissions);
+      }
+      if (user.role === "TECHNICIAN") {
+        return mergeFeatureNavItems(baseTechNavItems, "TECHNICIAN", undefined, user.permissions);
+      }
+      return mergeFeatureNavItems(baseClientNavItems, "CLIENT", undefined, user.permissions);
+    }
     if (user.role === "ADMIN") return adminNavItems;
     if (user.role === "TECHNICIAN") return techNavItems;
     return clientNavItems;

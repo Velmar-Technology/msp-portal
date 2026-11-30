@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { planService, type Plan, type PlanFeature, type PlanClientType } from "../api/planService";
-import { Page } from "@/components/Page";
+import { PageShell } from "@/components/layout/PageShell";
+import { HorizontalTabs } from "@/components/shared";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,7 +30,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { FEATURE_CATALOG } from "@/constants/featureCatalog";
@@ -475,36 +475,26 @@ export function PlanEditorPage() {
 
   if (pageLoading) {
     return (
-      <Page>
-        <Page.Header>
-          <Page.Breadcrumbs className="mb-2 text-muted-foreground text-xs" />
-          <Page.HeaderRow>
-            <Page.TitleGroup>
-              <Page.Title>{isCreateMode ? t("plans.addNewPlan") : t("plans.editPlanTitle", { id })}</Page.Title>
-            </Page.TitleGroup>
-          </Page.HeaderRow>
-        </Page.Header>
+      <PageShell
+        title={isCreateMode ? t("plans.addNewPlan") : t("plans.editPlanTitle", { id })}
+        variant="full"
+      >
         <div className="flex items-center justify-center min-h-100">
           <div className="flex flex-col items-center gap-3">
             <div className="w-8 h-8 border-3 border-primary/20 border-t-primary rounded-full animate-spin" />
             <p className="text-sm text-muted-foreground">{t("plans.loading") || "Loading..."}</p>
           </div>
         </div>
-      </Page>
+      </PageShell>
     );
   }
 
   if (planNotFound) {
     return (
-      <Page>
-        <Page.Header>
-          <Page.Breadcrumbs className="mb-2 text-muted-foreground text-xs" />
-          <Page.HeaderRow>
-            <Page.TitleGroup>
-              <Page.Title>{t("plans.planNotFound") || "Plan Not Found"}</Page.Title>
-            </Page.TitleGroup>
-          </Page.HeaderRow>
-        </Page.Header>
+      <PageShell
+        title={t("plans.planNotFound") || "Plan Not Found"}
+        variant="full"
+      >
         <Card className="max-w-md mx-auto my-12 text-center p-6 space-y-4">
           <div className="mx-auto w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center">
             <AlertTriangle className="w-6 h-6" />
@@ -519,51 +509,46 @@ export function PlanEditorPage() {
             {t("plans.backToPlans") || "Back to Plans"}
           </Button>
         </Card>
-      </Page>
+      </PageShell>
     );
   }
 
   return (
     <TooltipProvider>
-      <Page>
-        <Page.Header>
-          <Page.Breadcrumbs className="mb-2 text-muted-foreground text-xs" />
-          <Page.HeaderRow>
-            <Page.TitleGroup>
-              <div className="flex items-center gap-2">
-                <Page.Back to="/plans" />
-                <Page.Title>{isCreateMode ? t("plans.addNewPlan") : t("plans.editPlanTitle", { id })}</Page.Title>
-              </div>
-            </Page.TitleGroup>
-            <Page.Actions maxVisible={3}>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => navigate("/plans")}
-                className="cursor-pointer h-7"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
-                {t("plans.cancel") || "Cancel"}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                onClick={handleSave}
-                disabled={saveLoading}
-                className="cursor-pointer shadow-xs h-7"
-              >
-                {saveLoading ? (
-                  <div className="w-3.5 h-3.5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin mr-1.5" />
-                ) : (
-                  <Save className="w-3.5 h-3.5 mr-1.5" />
-                )}
-                {isCreateMode ? t("plans.createPlan") || "Create Plan" : t("plans.saveChanges") || "Save Changes"}
-              </Button>
-            </Page.Actions>
-          </Page.HeaderRow>
-        </Page.Header>
-
+      <PageShell
+        title={isCreateMode ? t("plans.addNewPlan") : t("plans.editPlanTitle", { id })}
+        variant="full"
+        backPath="/plans"
+        backLabel={t("plans.backToPlans") || "Back"}
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/plans")}
+              className="cursor-pointer h-7"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
+              {t("plans.cancel") || "Cancel"}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleSave}
+              disabled={saveLoading}
+              className="cursor-pointer shadow-xs h-7"
+            >
+              {saveLoading ? (
+                <div className="w-3.5 h-3.5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin mr-1.5" />
+              ) : (
+                <Save className="w-3.5 h-3.5 mr-1.5" />
+              )}
+              {isCreateMode ? t("plans.createPlan") || "Create Plan" : t("plans.saveChanges") || "Save Changes"}
+            </Button>
+          </div>
+        }
+      >
         <div className="space-y-6">
           {/* Main Grid: Left Column Form Builder, Right Column Settings & Preview */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -588,16 +573,14 @@ export function PlanEditorPage() {
                       </div>
                     </div>
 
-                    <Tabs value={activeLang} onValueChange={(v) => setActiveLang(v as "en_US" | "es_DO")}>
-                      <TabsList className="h-7 p-0.5">
-                        <TabsTrigger value="en_US" className="text-[11px] px-2.5 h-6">
-                          🇺🇸 {t("plans.langCodeEn") || "EN"}
-                        </TabsTrigger>
-                        <TabsTrigger value="es_DO" className="text-[11px] px-2.5 h-6">
-                          🇩🇴 {t("plans.langCodeEs") || "ES"}
-                        </TabsTrigger>
-                      </TabsList>
-                    </Tabs>
+                    <HorizontalTabs
+                      activeTab={activeLang}
+                      onTabChange={(v) => setActiveLang(v as "en_US" | "es_DO")}
+                      tabs={[
+                        { id: "en_US", label: `🇺🇸 ${t("plans.langCodeEn") || "EN"}` },
+                        { id: "es_DO", label: `🇩🇴 ${t("plans.langCodeEs") || "ES"}` },
+                      ]}
+                    />
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4 pt-0">
@@ -717,16 +700,14 @@ export function PlanEditorPage() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <Tabs value={featureLangTab} onValueChange={(v) => setFeatureLangTab(v as "en_US" | "es_DO")}>
-                        <TabsList className="h-7 p-0.5">
-                          <TabsTrigger value="en_US" className="text-[11px] px-2 h-6">
-                            🇺🇸 EN
-                          </TabsTrigger>
-                          <TabsTrigger value="es_DO" className="text-[11px] px-2 h-6">
-                            🇩🇴 ES
-                          </TabsTrigger>
-                        </TabsList>
-                      </Tabs>
+                      <HorizontalTabs
+                        activeTab={featureLangTab}
+                        onTabChange={(v) => setFeatureLangTab(v as "en_US" | "es_DO")}
+                        tabs={[
+                          { id: "en_US", label: "🇺🇸 EN" },
+                          { id: "es_DO", label: "🇩🇴 ES" },
+                        ]}
+                      />
 
                       <Button
                         type="button"
@@ -1270,7 +1251,7 @@ export function PlanEditorPage() {
           onConfirm={handleDeletePlan}
           onCancel={() => setIsDeleteDialogOpen(false)}
         />
-      </Page>
+      </PageShell>
     </TooltipProvider>
   );
 }

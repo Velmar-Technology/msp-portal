@@ -1,0 +1,75 @@
+{
+  "nav": {
+    "assets": "Activos",
+    "hardware": "Hardware",
+    "itAssets": "Equipos TI"
+  },
+  "assets": {
+    "title": "Inventario de Activos",
+    "description": "Monitorea y gestiona hardware, equipos de red y licencias de software.",
+    "newAsset": "Nuevo Activo",
+    "searchPlaceholder": "Buscar por nombre, modelo, serie...",
+    "statusFilter": "Estado",
+    "metrics": {
+      "total": "Total de Activos",
+      "active": "Activos y Desplegados",
+      "maintenance": "En Mantenimiento"
+    },
+    "tabs": {
+      "all": "Todos",
+      "hardware": "Hardware",
+      "network": "Redes",
+      "software": "Software",
+      "peripheral": "Perif\u00e9ricos",
+      "itAssets": "Equipos TI",
+      "consumables": "Consumibles y Suministros"
+    },
+    "status": {
+      "all": "Todos los Estados",
+      "active": "Activo",
+      "maintenance": "Mantenimiento",
+      "inStorage": "En Almac\u00e9n",
+      "decommissioned": "Desincorporado"
+    },
+    "headers": {
+      "name": "Activo",
+      "type": "Tipo",
+      "status": "Estado",
+      "makeModel": "Marca / Modelo",
+      "serial": "N\u00famero de Serie",
+      "assigned": "Asignado A"
+    },
+    "empty": {
+      "title": "No se encontraron activos de TI",
+      "description": "Comienza registrando equipos de hardware, software o dispositivos de red."
+    },
+    "modal": {
+      "createTitle": "Registrar Nuevo Activo de TI",
+      "editTitle": "Editar Activo de TI"
+    },
+    "fields": {
+      "name": "Nombre del Activo",
+      "type": "Tipo",
+      "status": "Estado",
+      "manufacturer": "Fabricante",
+      "model": "Modelo",
+      "serialNumber": "Serie / Etiqueta",
+      "notes": "Notas y Procedimientos"
+    },
+    "placeholders": {
+      "name": "ej., Router Principal, Laptop Desarrollo",
+      "notes": "Detalles opcionales de despliegue o ubicaci\u00f3n"
+    },
+    "messages": {
+      "createSuccess": "Activo registrado exitosamente",
+      "updateSuccess": "Activo actualizado exitosamente",
+      "deleteSuccess": "Activo eliminado exitosamente",
+      "deleteError": "Error al eliminar activo",
+      "error": "Error al guardar activo. Por favor intenta de nuevo."
+    },
+    "deleteConfirm": {
+      "title": "\u00bfEliminar Activo?",
+      "description": "Esto eliminar\u00e1 {{name}} del inventario activo. Los enlaces con dispositivos quedar\u00e1n desvinculados."
+    }
+  }
+}

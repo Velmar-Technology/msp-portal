@@ -73,7 +73,6 @@ export function SidebarBrand({
 }
 
 export interface SidebarWorkspaceSwitcherProps {
-  logo: string;
   displayTitle: string;
   displaySubtitle: string;
   userRole?: string;
@@ -81,7 +80,6 @@ export interface SidebarWorkspaceSwitcherProps {
 }
 
 export function SidebarWorkspaceSwitcher({
-  logo,
   displayTitle,
   displaySubtitle,
   userRole,
@@ -108,6 +106,8 @@ export function SidebarWorkspaceSwitcher({
   const activeSubtitle = activeTenant
     ? (activeTenant.subdomain ? `@${activeTenant.subdomain}` : (t("sidebar.managedTenant") || "Client Organization"))
     : (homeTenant?.subdomain ? `@${homeTenant.subdomain}` : displaySubtitle);
+
+  const badgeInitial = (activeTitle.trim().charAt(0) || "W").toUpperCase();
 
   // Filter out the home tenant from the Client Organizations list to prevent duplicate entries
   const availableTenants = useMemo(() => {
@@ -150,12 +150,11 @@ export function SidebarWorkspaceSwitcher({
           aria-label="Workspace Switcher"
           className="flex w-full items-center gap-2.5 rounded-lg border border-border/60 bg-muted/20 p-2 text-left hover:bg-muted/50 transition-colors group-data-[collapsible=icon]:p-1 group-data-[collapsible=icon]:justify-center outline-hidden focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
         >
-          <div className="flex size-7 items-center justify-center rounded-md border border-border/80 bg-background shrink-0 overflow-hidden shadow-xs">
-            <img
-              src={logo}
-              alt="Workspace Logo"
-              className="h-4.5 w-auto max-w-full object-contain dark:brightness-110"
-            />
+          <div
+            data-testid="workspace-switcher-initial"
+            className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground text-xs font-semibold shadow-xs select-none"
+          >
+            {badgeInitial}
           </div>
           <div className="flex flex-col overflow-hidden text-left group-data-[collapsible=icon]:hidden flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
@@ -402,6 +401,7 @@ export function SidebarNavList({
   counters,
 }: SidebarNavListProps) {
   const { t } = useTranslation();
+  const location = useLocation();
 
   return (
     <SidebarMenu className="gap-0.5 px-1 group-data-[collapsible=icon]:px-2">
@@ -443,7 +443,9 @@ export function SidebarNavList({
                   <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-1 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1">
                     <SidebarMenuSub className="ml-3 border-l border-sidebar-border/50 py-0.5 space-y-0.5 pl-1.5">
                       {item.items.map((sub) => {
-                        const isSubActive = checkIsActive(sub.to);
+                        const isSubActive =
+                          location.pathname === sub.to ||
+                          (sub.to !== item.to && location.pathname.startsWith(`${sub.to}/`));
                         return (
                           <SidebarMenuSubItem key={sub.to}>
                             <SidebarMenuSubButton
@@ -453,6 +455,7 @@ export function SidebarNavList({
                             >
                               <NavLink
                                 to={sub.to}
+                                end
                                 className="w-full truncate flex items-center"
                                 onMouseEnter={() => preloadRoute(sub.to)}
                                 onFocus={() => preloadRoute(sub.to)}
@@ -586,7 +589,7 @@ export function AppSidebar() {
 
   useEffect(() => {
     const secondaryPreloaders = [
-      routePreloaders["/tickets"],
+      routePreloaders["/helpdesk/tickets"],
       routePreloaders["/devices"],
       routePreloaders["/plans"],
       routePreloaders["/billing"],
@@ -659,15 +662,15 @@ export function AppSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
-                  isActive={checkIsActive("/help")}
+                  isActive={checkIsActive("/helpdesk/kb")}
                   tooltip={t("nav.help")}
                   className={navItemButtonClass}
                 >
                   <NavLink
-                    to="/help"
+                    to="/helpdesk/kb"
                     className="flex items-center gap-2.5"
-                    onMouseEnter={() => preloadRoute("/help")}
-                    onFocus={() => preloadRoute("/help")}
+                    onMouseEnter={() => preloadRoute("/helpdesk/kb")}
+                    onFocus={() => preloadRoute("/helpdesk/kb")}
                   >
                     <HelpCircle width={32} height={32} viewBox="0 0 24 24" className="shrink-0" strokeWidth={1.5} />
                     <span className="truncate group-data-[collapsible=icon]:hidden">{t("nav.help")}</span>
@@ -681,7 +684,6 @@ export function AppSidebar() {
           {user && !isPublicLegalPage && (
             <div className="pt-1">
               <SidebarWorkspaceSwitcher
-                logo={logoUrl}
                 displayTitle={user?.name ? `${user.name}'s Workspace` : t("topNav.portal")}
                 displaySubtitle={groupedSubs[0]?.[0]?.service_name || t("nav.infrastructure")}
                 userRole={user?.role}
